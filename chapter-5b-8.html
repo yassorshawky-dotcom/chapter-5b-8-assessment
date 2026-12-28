@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chapter 5B.8 — Incentives that protect trust</title>
+<meta name="description" content="Interactive assessment game for Chapter 5B.8: Incentives that protect trust (Retail Pharmacy Management).">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap">
+<style>
+:root{--bg:#f3f7f4;--ink:#10291f;--card:#fff;--line:#c4d6cc;--ac:#1f6b4a;--on:#fff;--ok:#1f6b4a;--no:#b33a3a}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1d18;--ink:#eef5f0;--card:#193026;--line:#335445;--ac:#8fd1a8;--on:#0f1d18;--ok:#8fd1a8;--no:#ff9d9d;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.6;text-align:center}
+main{max-width:560px;margin:auto;padding:16px}
+h1,h2{color:var(--ac);margin:8px 0;line-height:1.35}
+h1{font-size:24px}
+h2{font-size:19px;margin-top:16px}
+button,input,.btn{font:800 15px Cairo,system-ui,Tahoma,sans-serif;width:100%;display:block;box-sizing:border-box;margin:6px 0;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none}
+button:hover,.btn:hover{border-color:var(--ac)}
+button:disabled{opacity:.55;cursor:default}
+.go{background:var(--ac);border-color:var(--ac);color:var(--on)}
+.go:hover{opacity:.92}
+.opt{display:flex;gap:10px;align-items:center;text-align:start;font-weight:600;padding:12px;margin:6px 0;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;width:100%}
+.opt.sel{background:var(--ac);border-color:var(--ac);color:var(--on)}
+input[type=text],input[type=number]{font:800 18px Cairo,system-ui,Tahoma,sans-serif;text-align:center}
+.ex{border-inline-start:6px solid var(--ac);background:var(--card);padding:12px 14px;border-radius:10px;text-align:start;margin:10px 0;border:1px solid var(--line);border-inline-start-width:6px}
+.ex.ok{border-inline-start-color:var(--ok)}
+.ex.no{border-inline-start-color:var(--no)}
+small,.muted{opacity:.78;font-size:13px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+#mu{width:auto;padding:5px 14px;margin:0;font-size:14px}
+.prog{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin:10px 0;font-weight:700;font-size:14px}
+.score-big{font-size:44px;font-weight:800;color:var(--ac);line-height:1.1;margin:6px 0}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 14px}
+.bar i{display:block;height:100%;background:var(--ac);transition:width .25s ease}
+</style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <button id="mu">♪ Sound</button>
+    <small>Retail Pharmacy Management</small>
+  </div>
+  <div id="a"></div>
+  <p><small>Chapter 5B.8 · Retail Pharmacy Management · Yasser Ali</small></p>
+</main>
+<script>
+const LEVEL_NAME = "Level 5B · Govern";
+const g = {"id": "5B.8", "title": "Incentives that protect trust", "pages": "49", "slug": "chapter-5b-8", "q": [{"topic": "Payout model", "text": "How should a 90% start point or 70/30 split be viewed?", "right": ["One possible design that must be tested"], "wrong": ["A validated model for all pharmacy chains", "A legal minimum for any incentive scheme", "A rule that only head office may change"], "why": "Fixed payout mechanics are withdrawn."}, {"topic": "Gates", "text": "Which belong in a balanced incentive? Select all that apply.", "right": ["Quality and safety gates", "Service and accuracy", "Stock discipline and sustainable results"], "wrong": ["Number of prescriptions dispensed"], "why": "Exclude prescription volume and clinical decisions."}, {"topic": "Perverse incentive", "text": "Which reward creates a perverse incentive?", "right": ["A bonus for each near-expiry item sold to customers"], "wrong": ["Recognition for accurate stock counts over a quarter", "A team award for resolving complaints properly", "Credit for appropriate referrals to a doctor"], "why": "Do not reward pushing near-expiry products."}, {"topic": "Central failure", "text": "A branch misses target because the warehouse failed to supply. What is fair?", "right": ["Do not penalise staff for it"], "wrong": ["Deduct it from the team bonus", "Deduct it from the manager only", "Raise the next month's target"], "why": "Never penalise staff for failures outside their control."}, {"topic": "Before launch", "text": "What do you do before launching a scheme? Select all that apply.", "right": ["Replay it on historical data", "Estimate payout and unintended behaviour", "Pilot, audit and let staff raise concerns"], "wrong": ["Announce it first and calculate cost later"], "why": "Model before launch."}, {"topic": "Approval", "text": "Who should approve the scheme?", "right": ["HR, finance and the responsible pharmacist"], "wrong": ["The top-selling employee and one supplier", "Marketing alone, since it affects sales", "Each branch manager for their own version"], "why": "Publish plain rules and a dispute process."}]};
+
+const $ = x => document.getElementById(x), a = $('a');
+let i = 0, S = 0, N = g.q.length, C, on = true, loop, n = 0;
+
+function tone(m, d, v, at = 0) {
+  if (!C || !on) return;
+  const o = C.createOscillator(), G = C.createGain(), t = C.currentTime + at;
+  o.frequency.value = 440 * 2 ** ((m - 69) / 12);
+  G.gain.setValueAtTime(v, t);
+  G.gain.exponentialRampToValueAtTime(0.001, t + d);
+  o.connect(G); G.connect(C.destination); o.start(t); o.stop(t + d);
+}
+function audio() {
+  try {
+    C = C || new (window.AudioContext || window.webkitAudioContext)();
+    C.resume();
+    loop = loop || setInterval(() => {
+      if (!on || document.hidden) return;
+      const r = 55 + [0, 2, 5, 7, 3][Math.abs(g.id.length) % 5];
+      tone(r + [0, 4, 7, 12, 7, 4][n++ % 6], 0.55, 0.025);
+    }, 340);
+  } catch (e) {}
+}
+document.addEventListener('pointerdown', audio);
+$('mu').onclick = () => { on = !on; $('mu').textContent = on ? '♪ Sound' : '♪ Muted'; };
+const fx = ok => { if (C && on) (ok ? [72, 76, 79] : [55, 50]).forEach((m, k) => tone(m, 0.25, 0.09, k * 0.08)); };
+const mix = x => [...x].sort(() => Math.random() - 0.5);
+
+function show(h) { a.innerHTML = h; window.scrollTo(0, 0); }
+function btn(t, f, c) {
+  const b = document.createElement('button');
+  b.textContent = t;
+  if (c) b.className = c;
+  b.onclick = f;
+  a.appendChild(b);
+  return b;
+}
+const key = 'rpm_ch_' + g.id;
+const get = () => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } };
+const set = score => {
+  const old = get();
+  const rec = { score, prev: old ? old.score : null, tries: old ? (old.tries || 1) + 1 : 1 };
+  try { localStorage.setItem(key, JSON.stringify(rec)); } catch (e) {}
+  return rec;
+};
+function toNum(s) {
+  s = String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+    .replace(/٫/g, '.').replace(/[−–]/g, '-').replace(/[,٬%\s]/g, '');
+  return /^-?(\d+(\.\d*)?|\.\d+)$/.test(s) ? parseFloat(s) : NaN;
+}
+function band(s) { return s >= 85 ? 'Strong' : s >= 70 ? 'Competent' : s >= 50 ? 'Developing' : 'Needs Development'; }
+function head(q) { return `<small>Chapter ${g.id} · ${g.title}</small><h2>${q}</h2>`; }
+
+function ask() {
+  if (i === g.q.length) return finish();
+  const q = g.q[i];
+  const isNum = q.num !== undefined;
+  const isMulti = !isNum && q.right.length > 1;
+  const pct = Math.round((i / g.q.length) * 100);
+  show(
+    `<small>Chapter ${g.id} · Question ${i + 1} of ${g.q.length} (${q.topic})</small>` +
+    `<div class="bar"><i style="width:${pct}%"></i></div>` +
+    `<h2>${q.text}</h2>` +
+    (isNum ? `<p class="muted">Enter a number only.</p><input id="ni" type="text" inputmode="${q.num < 0 ? 'text' : 'decimal'}" autocomplete="off" placeholder="Type your answer...">` : '') +
+    (isMulti ? `<p class="muted">Select all that apply.</p>` : '')
+  );
+
+  if (isNum) {
+    const inp = $('ni');
+    inp.focus();
+    const checkBtn = btn('Check Answer', () => {
+      const v = toNum(inp.value);
+      if (isNaN(v)) return;
+      const ok = Math.abs(v - q.num) <= (q.tol || 0.005) + 1e-9;
+      if (ok) S++;
+      fx(ok);
+      show(
+        head(ok ? '✓ Correct!' : `✗ Best answer: ${q.num.toLocaleString('en-US')}`) +
+        `<div class="ex ${ok ? 'ok' : 'no'}"><b>Your answer:</b> ${v.toLocaleString('en-US')}<br>${q.why}</div>`
+      );
+      i++;
+      btn(i === g.q.length ? 'See My Score' : 'Next', ask, 'go');
+    }, 'go');
+    checkBtn.disabled = true;
+    inp.oninput = () => { checkBtn.disabled = isNaN(toNum(inp.value)); };
+  } else if (isMulti) {
+    const opts = mix(q.right.concat(q.wrong));
+    const sel = new Set();
+    opts.forEach((o, k) => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.textContent = o;
+      b.onclick = () => {
+        if (sel.has(k)) { sel.delete(k); b.classList.remove('sel'); }
+        else { sel.add(k); b.classList.add('sel'); }
+        submitBtn.disabled = sel.size === 0;
+      };
+      a.appendChild(b);
+    });
+    const submitBtn = btn('Check Answer', () => {
+      const picked = [...sel].map(k => opts[k]);
+      const ok = picked.length === q.right.length && picked.every(x => q.right.includes(x));
+      if (ok) S++;
+      fx(ok);
+      show(
+        head(ok ? '✓ Correct!' : '✗ Not quite') +
+        `<div class="ex ${ok ? 'ok' : 'no'}"><b>Correct answers:</b> ${q.right.join(' | ')}<br>${q.why}</div>`
+      );
+      i++;
+      btn(i === g.q.length ? 'See My Score' : 'Next', ask, 'go');
+    }, 'go');
+    submitBtn.disabled = true;
+  } else {
+    const opts = mix(q.right.concat(q.wrong));
+    opts.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.textContent = o;
+      b.onclick = () => {
+        const ok = q.right.includes(o);
+        if (ok) S++;
+        fx(ok);
+        show(
+          head(ok ? '✓ Correct!' : `✗ Best answer: ${q.right[0]}`) +
+          `<div class="ex ${ok ? 'ok' : 'no'}">${q.why}</div>`
+        );
+        i++;
+        btn(i === g.q.length ? 'See My Score' : 'Next', ask, 'go');
+      };
+      a.appendChild(b);
+    });
+  }
+}
+
+function finish() {
+  const score = Math.round((S / N) * 100);
+  const rec = set(score);
+  fx(1);
+  const diff = rec.prev !== null ? score - rec.prev : null;
+  const cmp = diff === null
+    ? 'First attempt saved on this device.'
+    : `Previous: ${rec.prev}/100 · Change: ${diff > 0 ? '+' + diff : diff}`;
+
+  show(
+    `<small>Chapter ${g.id} Complete</small>` +
+    `<div class="score-big">${score} / 100</div>` +
+    `<h2>${band(score)}</h2>` +
+    `<p>${S} of ${N} correct · ${cmp}</p>` +
+    `<div class="ex"><b>Chapter ${g.id} Review:</b> ${g.title}<br><small>Book PDF pages: ${g.pages}</small></div>`
+  );
+  btn('Share Result', e => {
+    const t = `I scored ${score}/100 (${band(score)}) on Chapter ${g.id}: "${g.title}" — Retail Pharmacy Management! #RetailPharmacy`;
+    navigator.clipboard?.writeText(t).then(() => e.target.textContent = 'Copied!').catch(() => e.target.textContent = t);
+  }, 'go');
+  btn('Play Again', start);
+}
+
+function start() { i = 0; S = 0; N = g.q.length; ask(); }
+
+function intro() {
+  const r = get();
+  show(
+    `<small>${LEVEL_NAME} · Chapter ${g.id}</small>` +
+    `<h1>${g.title}</h1>` +
+    `<p>${g.q.length} questions · Instant feedback · Sound FX</p>` +
+    (r ? `<div class="prog">Latest score on this device: ${r.score}/100 (${band(r.score)})</div>` : '')
+  );
+  btn(r ? 'Retake Chapter' : 'Start Game', start, 'go');
+}
+
+intro();
+</script>
+</body>
+</html>
